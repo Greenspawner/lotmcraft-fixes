@@ -248,22 +248,28 @@ public class AllyAddCommand {
 
     // ---------- Deliver stored requests on login ----------
 
-    @SubscribeEvent
+        @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
 
+        // Move requests stored while they were offline into their normal request list
         Map<UUID, String> waiting = PendingRequests.get(player.server).take(player.getUUID());
-        if (waiting == null || waiting.isEmpty()) return;
-
         AllyComponent comp = player.getData(ModAttachments.ALLY_COMPONENT.get());
-        for (Map.Entry<UUID, String> e : waiting.entrySet()) {
-            comp = comp.addRequest(e.getKey(), e.getValue(), true);
-        }
-        player.setData(ModAttachments.ALLY_COMPONENT.get(), comp);
-        AllyUtil.syncAllyData(player);
 
-        player.sendSystemMessage(Component.literal("You have " + waiting.size()
-            + " new ally request(s) from offline players. Use /ally requests to see them.")
-            .withStyle(ChatFormatting.AQUA));
+        if (waiting != null && !waiting.isEmpty()) {
+            for (Map.Entry<UUID, String> e : waiting.entrySet()) {
+                comp = comp.addRequest(e.getKey(), e.getValue(), true);
+            }
+            player.setData(ModAttachments.ALLY_COMPONENT.get(), comp);
+            AllyUtil.syncAllyData(player);
+        }
+
+        // Tell them about ALL pending requests, not just the stored ones
+        int total = comp.requests().size();
+        if (total > 0) {
+            player.sendSystemMessage(Component.literal("You have " + total + " pending ally request"
+                + (total == 1 ? "" : "s") + ". Use /ally requests to check.")
+                .withStyle(ChatFormatting.AQUA));
+        }
     }
 }
