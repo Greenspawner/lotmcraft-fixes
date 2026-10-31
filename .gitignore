@@ -41,3 +41,5 @@ repo/
 
 ### My addon ###
 libs/
+decompiled/
+vineflower*.jar
