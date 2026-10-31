@@ -8,5 +8,6 @@ public class LotmcraftFixes {
     public static final String MODID = "lotmcraft_fixes";
 
     public LotmcraftFixes(IEventBus modEventBus) {
+        modEventBus.addListener(RequiredOnClient::register);
     }
 }
