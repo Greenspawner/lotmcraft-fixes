@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.green.lotmcraftfixes.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [],
+  "client": [
+  "SpiritVisionOverlayMixin"
+],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
