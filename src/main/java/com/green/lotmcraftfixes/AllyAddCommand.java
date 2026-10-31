@@ -1,6 +1,5 @@
 package com.green.lotmcraftfixes;
 
-import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import de.jakob.lotm.attachments.AllyComponent;
@@ -23,16 +22,22 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
 
 @EventBusSubscriber(modid = LotmcraftFixes.MODID)
 public class AllyAddCommand {
+
+    private static final long EXPIRY_MS = 24L * 60L * 60L * 1000L;
 
     // ---------- Saved storage for requests sent to offline players ----------
 
@@ -86,6 +91,93 @@ public class AllyAddCommand {
             Map<UUID, String> m = pending.remove(target);
             if (m != null) setDirty();
             return m;
+        }
+
+        public Map<UUID, Map<UUID, String>> all() {
+            return pending;
+        }
+
+        public void remove(UUID target, UUID requester) {
+            Map<UUID, String> m = pending.get(target);
+            if (m != null && m.remove(requester) != null) {
+                if (m.isEmpty()) pending.remove(target);
+                setDirty();
+            }
+        }
+    }
+
+    // ---------- Saved storage for request timestamps (for expiry) ----------
+
+    public static class RequestTimes extends SavedData {
+        // target uuid -> (requester uuid -> time created, epoch millis)
+        private final Map<UUID, Map<UUID, Long>> times = new HashMap<>();
+
+        public static RequestTimes get(MinecraftServer server) {
+            return server.overworld().getDataStorage().computeIfAbsent(
+                new SavedData.Factory<>(RequestTimes::new, RequestTimes::load, null),
+                "lotmcraft_fixes_ally_request_times");
+        }
+
+        public static RequestTimes load(CompoundTag tag, HolderLookup.Provider provider) {
+            RequestTimes data = new RequestTimes();
+            ListTag list = tag.getList("entries", Tag.TAG_COMPOUND);
+            for (int i = 0; i < list.size(); i++) {
+                CompoundTag e = list.getCompound(i);
+                data.times
+                    .computeIfAbsent(e.getUUID("target"), k -> new HashMap<>())
+                    .put(e.getUUID("requester"), e.getLong("time"));
+            }
+            return data;
+        }
+
+        @Override
+        public CompoundTag save(CompoundTag tag, HolderLookup.Provider provider) {
+            ListTag list = new ListTag();
+            times.forEach((target, map) -> map.forEach((requester, time) -> {
+                CompoundTag e = new CompoundTag();
+                e.putUUID("target", target);
+                e.putUUID("requester", requester);
+                e.putLong("time", time);
+                list.add(e);
+            }));
+            tag.put("entries", list);
+            return tag;
+        }
+
+        public void touch(UUID target, UUID requester) {
+            times.computeIfAbsent(target, k -> new HashMap<>()).put(requester, System.currentTimeMillis());
+            setDirty();
+        }
+
+        public void stampIfMissing(UUID target, UUID requester) {
+            Map<UUID, Long> m = times.computeIfAbsent(target, k -> new HashMap<>());
+            if (!m.containsKey(requester)) {
+                m.put(requester, System.currentTimeMillis());
+                setDirty();
+            }
+        }
+
+        public boolean isExpired(UUID target, UUID requester) {
+            Map<UUID, Long> m = times.get(target);
+            Long t = m == null ? null : m.get(requester);
+            return t != null && System.currentTimeMillis() - t > EXPIRY_MS;
+        }
+
+        public void remove(UUID target, UUID requester) {
+            Map<UUID, Long> m = times.get(target);
+            if (m != null && m.remove(requester) != null) {
+                if (m.isEmpty()) times.remove(target);
+                setDirty();
+            }
+        }
+
+        // Drop timestamps for requests that no longer exist (accepted or declined elsewhere)
+        public void retainOnly(UUID target, Set<UUID> validRequesters) {
+            Map<UUID, Long> m = times.get(target);
+            if (m != null && m.keySet().retainAll(validRequesters)) {
+                if (m.isEmpty()) times.remove(target);
+                setDirty();
+            }
         }
     }
 
@@ -176,6 +268,7 @@ public class AllyAddCommand {
         ServerPlayer online = server.getPlayerList().getPlayer(targetUuid);
 
         if (theyAskedMe && online != null) {
+            RequestTimes.get(server).remove(sender.getUUID(), targetUuid);
             AllyUtil.acceptAllyRequest(sender, targetUuid);
             return 1;
         }
@@ -187,6 +280,7 @@ public class AllyAddCommand {
                 return 0;
             }
             AllyUtil.sendAllyRequest(sender, online);
+            RequestTimes.get(server).touch(targetUuid, sender.getUUID());
             sender.sendSystemMessage(Component.literal("Ally request sent to " + name + ".")
                 .withStyle(ChatFormatting.GREEN));
             return 1;
@@ -199,6 +293,7 @@ public class AllyAddCommand {
             return 0;
         }
         pending.add(targetUuid, sender.getUUID(), sender.getName().getString());
+        RequestTimes.get(server).touch(targetUuid, sender.getUUID());
         sender.sendSystemMessage(Component.literal(name + " is offline. They will get your request when they log in.")
             .withStyle(ChatFormatting.GREEN));
         return 1;
@@ -242,17 +337,69 @@ public class AllyAddCommand {
             return 0;
         }
 
+        RequestTimes.get(source.getServer()).remove(player.getUUID(), request.uuid());
         AllyUtil.acceptAllyRequest(player, request.uuid());
         return 1;
     }
 
+    // ---------- Expiry ----------
+
+    private static void expireFor(ServerPlayer player, RequestTimes times) {
+        AllyComponent comp = player.getData(ModAttachments.ALLY_COMPONENT.get());
+        Set<UUID> valid = new HashSet<>();
+
+        for (AllyComponent.AllyInfo r : new ArrayList<>(comp.requests())) {
+            times.stampIfMissing(player.getUUID(), r.uuid());
+            if (times.isExpired(player.getUUID(), r.uuid())) {
+                AllyUtil.declineAllyRequest(player, r.uuid());
+                times.remove(player.getUUID(), r.uuid());
+                player.sendSystemMessage(Component.literal("The ally request from " + r.playerName()
+                    + " expired.").withStyle(ChatFormatting.GRAY));
+            } else {
+                valid.add(r.uuid());
+            }
+        }
+        times.retainOnly(player.getUUID(), valid);
+    }
+
+    private static void sweep(MinecraftServer server) {
+        RequestTimes times = RequestTimes.get(server);
+        PendingRequests pending = PendingRequests.get(server);
+
+        // Requests stored for offline players
+        for (Map.Entry<UUID, Map<UUID, String>> target : new ArrayList<>(pending.all().entrySet())) {
+            for (UUID requester : new ArrayList<>(target.getValue().keySet())) {
+                times.stampIfMissing(target.getKey(), requester);
+                if (times.isExpired(target.getKey(), requester)) {
+                    pending.remove(target.getKey(), requester);
+                    times.remove(target.getKey(), requester);
+                }
+            }
+        }
+
+        // Requests sitting in online players' lists
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            expireFor(p, times);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onServerTick(ServerTickEvent.Post event) {
+        // Once a minute
+        if (event.getServer().getTickCount() % 1200 == 0) {
+            sweep(event.getServer());
+        }
+    }
+
     // ---------- Deliver stored requests on login ----------
 
-        @SubscribeEvent
+    @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
 
-        // Move requests stored while they were offline into their normal request list
+        // Drop expired offline requests first, then deliver what's left
+        sweep(player.server);
+
         Map<UUID, String> waiting = PendingRequests.get(player.server).take(player.getUUID());
         AllyComponent comp = player.getData(ModAttachments.ALLY_COMPONENT.get());
 
@@ -264,11 +411,10 @@ public class AllyAddCommand {
             AllyUtil.syncAllyData(player);
         }
 
-        // Tell them about ALL pending requests, not just the stored ones
         int total = comp.requests().size();
         if (total > 0) {
             player.sendSystemMessage(Component.literal("You have " + total + " pending ally request"
-                + (total == 1 ? "" : "s") + ". Use /ally requests to check.")
+                + (total == 1 ? "" : "s") + ". Use /ally requests to check. They expire after 24 hours.")
                 .withStyle(ChatFormatting.AQUA));
         }
     }
