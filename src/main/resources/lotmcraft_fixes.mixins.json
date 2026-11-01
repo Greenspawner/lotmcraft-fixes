@@ -3,10 +3,12 @@
   "minVersion": "0.8",
   "package": "com.green.lotmcraftfixes.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": [],
+  "mixins": [
+    "FlamingSpearMixin"
+  ],
   "client": [
-  "SpiritVisionOverlayMixin"
-],
+    "SpiritVisionOverlayMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }
