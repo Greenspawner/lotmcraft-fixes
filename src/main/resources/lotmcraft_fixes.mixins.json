@@ -4,8 +4,9 @@
   "package": "com.green.lotmcraftfixes.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "FlamingSpearMixin"
-  ],
+  "FlamingSpearMixin",
+  "CharacteristicDespawnMixin"
+],
   "client": [
     "SpiritVisionOverlayMixin"
   ],
