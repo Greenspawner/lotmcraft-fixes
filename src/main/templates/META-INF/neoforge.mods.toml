@@ -46,7 +46,7 @@ displayName="${mod_name}" #mandatory
 
 # The description text for the mod (multi line!) (#mandatory)
 description='''
-Example mod description.
+Fixes and additions for LotMCraft 1.14.
 '''
 
 # The [[mixins]] block allows you to declare your mixin config to FML so that it gets loaded.
@@ -69,7 +69,7 @@ Example mod description.
     # Optional field describing why the dependency is required or why it is incompatible
     # reason="..."
     # The version range of the dependency
-    versionRange="[21.1.217,)" #mandatory
+    versionRange="[21.1.219,)" #mandatory
     # An ordering relationship for the dependency.
     # BEFORE - This mod is loaded BEFORE the dependency
     # AFTER - This mod is loaded AFTER the dependency
@@ -98,6 +98,6 @@ config = "${mod_id}.mixins.json"
 [[dependencies.${mod_id}]]
 modId = "lotmcraft"
 type = "required"
-versionRange = "[1.13.1.5,)"
+versionRange = "[1.14,)"
 ordering = "AFTER"
 side = "BOTH"
