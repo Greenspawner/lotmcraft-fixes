@@ -1,4 +1,8 @@
     {
   "ability.lotmcraft_fixes.plant_nurturing.none": "There are no plants nearby to nurture",
-  "ability.lotmcraft_fixes.artifact_sealing.permanent": "Characteristic sealed permanently"
+  "ability.lotmcraft_fixes.artifact_sealing.permanent": "Characteristic sealed permanently",
+  "ritual.lotmcraft.divine_manufacturer": "Divine Manufacturer",
+  "ritual.lotmcraft.name.artifact_shattering": "Artifact Shattering",
+  "ritual.lotmcraft_fixes.artifact_shattering.success": "The artifact shatters into a %s",
+  "ritual.lotmcraft_fixes.artifact_shattering.no_characteristic": "This artifact holds no characteristic that can be released"
 }

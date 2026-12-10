@@ -1,0 +1,25 @@
+{
+  "id": "lotmcraft_fixes:artifact_shattering",
+  "discovered_from": "lotmcraft_fixes:divine_manufacturer",
+  "candle": "minecraft:candle",
+  "sacrifices": [
+    { "item": "lotmcraft:sealed_artifact", "count": 1 }
+  ],
+  "honorific": {
+    "lines": [
+      "The Demon God King of Machinery,",
+      "King of Automatons,",
+      "The Pinnacle of Progress, release your divine power!"
+    ]
+  },
+  "conditions": { "min_sequence": 10 },
+  "particle_color": { "r": 0.85, "g": 0.65, "b": 0.25 },
+  "book_color": "GOLD",
+  "duration_ticks": 200,
+  "failure_chance": 0.0,
+  "backlash": { "type": "spiritual_recoil", "power": 1 },
+  "result": {
+    "type": "lotmcraft_fixes:shatter_artifact",
+    "params": {}
+  }
+}

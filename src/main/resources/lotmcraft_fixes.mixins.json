@@ -11,7 +11,9 @@
   "FireRavensMixin"
 ],
   "client": [
-    "SpiritVisionOverlayMixin"
+    "SpiritVisionOverlayMixin",
+    "VfxManagerMixin",
+    "IngravVfxMixin"
   ],
   "injectors": {
     "defaultRequire": 1

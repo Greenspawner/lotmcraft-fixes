@@ -1,6 +1,9 @@
 package com.green.lotmcraftfixes;
 
+import com.green.lotmcraftfixes.ritual.ArtifactShatteringRitual;
+import de.jakob.lotm.beyonders.rituals.RitualResultRegistry;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.common.Mod;
 
 @Mod(LotmcraftFixes.MODID)
@@ -9,5 +12,10 @@ public class LotmcraftFixes {
 
     public LotmcraftFixes(IEventBus modEventBus) {
         modEventBus.addListener(RequiredOnClient::register);
+        modEventBus.addListener(LotmcraftFixes::commonSetup);
+    }
+
+    private static void commonSetup(FMLCommonSetupEvent event) {
+        event.enqueueWork(() -> RitualResultRegistry.register(ArtifactShatteringRitual.TYPE, new ArtifactShatteringRitual()));
     }
 }
