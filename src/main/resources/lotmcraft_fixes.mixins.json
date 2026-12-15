@@ -9,7 +9,9 @@
   "AbilityHandlerMixin",
   "ArtifactSealingMixin",
   "FireRavensMixin",
-  "FoolCardPickupMixin"
+  "FoolCardPickupMixin",
+  "SequenceLimitContainerMixin",
+  "SequenceLimitInventoryMixin"
 ],
   "client": [
     "SpiritVisionOverlayMixin",
