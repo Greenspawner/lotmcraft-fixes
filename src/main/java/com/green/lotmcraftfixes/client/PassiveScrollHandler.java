@@ -22,6 +22,7 @@ public final class PassiveScrollHandler {
     @SubscribeEvent
     public static void onScroll(ScreenEvent.MouseScrolled.Pre event) {
         if (!(event.getScreen() instanceof PassiveScrollAccess grid)) return;
+        if (event.getScreen() instanceof FixesViewAccess v && v.lotmcraftFixes$isFixesOpen()) return;
         if (!grid.lotmcraftFixes$isOverPassives(event.getMouseX(), event.getMouseY())) return;
         double delta = event.getScrollDeltaY();
         if (delta == 0) return;
@@ -32,6 +33,7 @@ public final class PassiveScrollHandler {
     public static void onClick(ScreenEvent.MouseButtonPressed.Pre event) {
         if (event.getButton() != 0) return;
         if (!(event.getScreen() instanceof PassiveScrollAccess grid)) return;
+        if (event.getScreen() instanceof FixesViewAccess v && v.lotmcraftFixes$isFixesOpen()) return;
         String id = grid.lotmcraftFixes$passiveIdAt(event.getMouseX(), event.getMouseY());
         if (id == null || !DisabledPassives.canToggle(id) || !FixSettings.isOnClient(FixSettings.PASSIVE_SWITCHING)) return;
         DisabledPassives.requestToggle(id);
