@@ -1,5 +1,6 @@
 package com.green.lotmcraftfixes.ritual;
 
+import com.green.lotmcraftfixes.settings.FixSettings;
 import com.green.lotmcraftfixes.client.ScaledGravityVfx;
 import de.jakob.lotm.beyonders.artifacts.SealedArtifactData;
 import de.jakob.lotm.network.packets.toClient.ParagonVfxPacket;
@@ -40,6 +41,15 @@ public class ArtifactShatteringRitual implements RitualResultHandler {
 
     @Override
     public void perform(Map<String, Object> params, ServerPlayer player, BlockPos ritualCenter, List<ItemStack> sacrifices) {
+        if (!FixSettings.isOn(FixSettings.ARTIFACT_SHATTERING)) {
+            // Switched off for this world: hand the artifact back untouched
+            for (ItemStack sacrifice : sacrifices) {
+                if (sacrifice.getItem() instanceof SealedArtifactItem) give(player, sacrifice.copy());
+            }
+            AbilityUtil.sendActionBar(player, Component.translatable("ritual.lotmcraft_fixes.artifact_shattering.disabled")
+                    .withStyle(ChatFormatting.GRAY));
+            return;
+        }
         for (ItemStack sacrifice : sacrifices) {
             if (!(sacrifice.getItem() instanceof SealedArtifactItem)) {
                 continue;

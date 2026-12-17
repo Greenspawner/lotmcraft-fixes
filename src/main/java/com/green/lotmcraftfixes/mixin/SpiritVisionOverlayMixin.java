@@ -1,5 +1,6 @@
 package com.green.lotmcraftfixes.mixin;
 
+import com.green.lotmcraftfixes.settings.FixSettings;
 import de.jakob.lotm.rendering.SpiritVisionOverlayRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.LivingEntity;
@@ -23,6 +24,7 @@ public class SpiritVisionOverlayMixin {
             remap = false
     )
     private static String lotmcraftFixes$obfuscateInvisibleName(String name) {
+        if (!FixSettings.isOn(FixSettings.SPIRIT_VISION_NAMES)) return name;
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) return name;
 

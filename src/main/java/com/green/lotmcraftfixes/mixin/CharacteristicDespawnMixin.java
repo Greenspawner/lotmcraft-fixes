@@ -1,5 +1,6 @@
 package com.green.lotmcraftfixes.mixin;
 
+import com.green.lotmcraftfixes.settings.FixSettings;
 import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItem;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -15,6 +16,7 @@ public class CharacteristicDespawnMixin {
 
     @Inject(method = "onEntityItemUpdate", at = @At("HEAD"), cancellable = true, remap = false)
     private void lotmFixes$allowDespawn(ItemStack stack, ItemEntity entity, CallbackInfoReturnable<Boolean> cir) {
+        if (!FixSettings.isOn(FixSettings.CHARACTERISTIC_DESPAWN)) return; // LOTMCraft's original: never despawns
         // Keep them immune to fire, lava and explosions
         entity.setInvulnerable(true);
 

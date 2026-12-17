@@ -1,5 +1,6 @@
 package com.green.lotmcraftfixes.mixin;
 
+import com.green.lotmcraftfixes.settings.FixSettings;
 import de.jakob.lotm.beyonders.abilities.common.ArtifactSealingAbility;
 import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItem;
 import de.jakob.lotm.data.ModDataComponents;
@@ -29,6 +30,7 @@ public abstract class ArtifactSealingMixin {
 
     @Inject(method = "onAbilityUse", at = @At("TAIL"), remap = false)
     private void lotmFixes$permanentCharacteristicSeal(Level level, LivingEntity entity, CallbackInfo ci) {
+        if (!FixSettings.isOn(FixSettings.PERMANENT_SEALS)) return;
         if (level.isClientSide() || !(entity instanceof ServerPlayer player)) {
             return;
         }

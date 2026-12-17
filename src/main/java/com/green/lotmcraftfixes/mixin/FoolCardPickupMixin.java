@@ -1,5 +1,6 @@
 package com.green.lotmcraftfixes.mixin;
 
+import com.green.lotmcraftfixes.settings.FixSettings;
 import de.jakob.lotm.item.ModItems;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
@@ -18,6 +19,7 @@ public abstract class FoolCardPickupMixin {
 
     @Inject(method = "getPickupItem", at = @At("RETURN"), cancellable = true)
     private void lotmFixes$noFoolCard(CallbackInfoReturnable<ItemStack> cir) {
+        if (!FixSettings.isOn(FixSettings.FOOL_CARD_DROPS)) return;
         if (cir.getReturnValue().is(ModItems.FOOL_Card.get())) {
             cir.setReturnValue(ItemStack.EMPTY);
         }

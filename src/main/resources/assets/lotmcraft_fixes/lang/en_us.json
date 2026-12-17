@@ -4,5 +4,15 @@
   "ritual.lotmcraft.divine_manufacturer": "Divine Manufacturer",
   "ritual.lotmcraft.name.artifact_shattering": "Artifact Shattering",
   "ritual.lotmcraft_fixes.artifact_shattering.success": "The artifact shatters into a %s",
-  "ritual.lotmcraft_fixes.artifact_shattering.no_characteristic": "This artifact holds no characteristic that can be released"
+  "ritual.lotmcraft_fixes.artifact_shattering.no_characteristic": "This artifact holds no characteristic that can be released",
+  "passive.lotmcraft_fixes.disabled": "Passive disabled: %s",
+  "passive.lotmcraft_fixes.enabled": "Passive enabled: %s",
+  "passive.lotmcraft_fixes.tooltip.disabled": "Disabled",
+  "passive.lotmcraft_fixes.tooltip.click_enable": "Click to enable",
+  "passive.lotmcraft_fixes.tooltip.click_disable": "Click to disable",
+  "passive.lotmcraft_fixes.tooltip.always_active": "Always active",
+  "passive.lotmcraft_fixes.cannot_disable": "%s cannot be disabled",
+  "passive.lotmcraft_fixes.switching_off": "Switching passives off is disabled in this world",
+  "ritual.lotmcraft_fixes.artifact_shattering.disabled": "Artifact Shattering is disabled in this world",
+  "fixes.lotmcraft_fixes.no_permission": "Only operators can change LOTMCraft Fixes settings"
 }

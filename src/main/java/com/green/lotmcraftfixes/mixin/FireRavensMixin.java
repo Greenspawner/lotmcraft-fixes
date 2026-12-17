@@ -1,5 +1,6 @@
 package com.green.lotmcraftfixes.mixin;
 
+import com.green.lotmcraftfixes.settings.FixSettings;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.red_priest.PyrokinesisAbility;
 import de.jakob.lotm.util.helper.AbilityUtil;
@@ -22,6 +23,7 @@ public abstract class FireRavensMixin {
                     target = "Lde/jakob/lotm/util/helper/AbilityUtil;getSeqWithArt(Lnet/minecraft/world/entity/LivingEntity;Lde/jakob/lotm/beyonders/abilities/core/Ability;)I"),
             remap = false)
     private int lotmFixes$atLeastOneRaven(LivingEntity entity, Ability ability) {
-        return Math.min(AbilityUtil.getSeqWithArt(entity, ability), 6);
+        int seq = AbilityUtil.getSeqWithArt(entity, ability);
+        return FixSettings.isOn(FixSettings.FIRE_RAVENS) ? Math.min(seq, 6) : seq;
     }
 }

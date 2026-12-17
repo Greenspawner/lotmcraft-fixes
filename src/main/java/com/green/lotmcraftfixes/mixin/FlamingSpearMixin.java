@@ -1,5 +1,6 @@
 package com.green.lotmcraftfixes.mixin;
 
+import com.green.lotmcraftfixes.settings.FixSettings;
 import de.jakob.lotm.entity.custom.projectiles.FlamingSpearProjectileEntity;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -24,6 +25,7 @@ public abstract class FlamingSpearMixin {
 
     @Inject(method = "tick", at = @At("HEAD"))
     private void lotmFixes$allowDismount(CallbackInfo ci) {
+        if (!FixSettings.isOn(FixSettings.SPEAR_DISMOUNT)) return;
         if (this.owner == null || this.owner.level().isClientSide || !this.isRide()) return;
 
         boolean riding = this.owner.getVehicle() == (Object) this;

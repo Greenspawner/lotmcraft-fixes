@@ -1,5 +1,7 @@
 package com.green.lotmcraftfixes;
 
+import com.green.lotmcraftfixes.passives.DisabledPassives;
+import com.green.lotmcraftfixes.settings.FixSettings;
 import com.green.lotmcraftfixes.ritual.ArtifactShatteringRitual;
 import de.jakob.lotm.beyonders.rituals.RitualResultRegistry;
 import net.neoforged.bus.api.IEventBus;
@@ -13,6 +15,8 @@ public class LotmcraftFixes {
     public LotmcraftFixes(IEventBus modEventBus) {
         modEventBus.addListener(RequiredOnClient::register);
         modEventBus.addListener(LotmcraftFixes::commonSetup);
+        DisabledPassives.init(modEventBus);
+        FixSettings.init(modEventBus);
     }
 
     private static void commonSetup(FMLCommonSetupEvent event) {

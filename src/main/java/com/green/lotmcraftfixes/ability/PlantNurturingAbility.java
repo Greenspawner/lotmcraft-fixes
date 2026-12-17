@@ -22,6 +22,7 @@ import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import com.green.lotmcraftfixes.settings.FixSettings;
 
 public class PlantNurturingAbility extends Ability {
     public static final String ID = "plant_nurturing_ability";
@@ -46,8 +47,20 @@ public class PlantNurturingAbility extends Ability {
         return 6f;
     }
 
+    // When the "Plant Nurturing" world setting is off, nobody has the ability: it disappears from menus and can't be used.
+    @Override
+    public boolean hasAbility(LivingEntity entity, boolean ignoreCreativeMode) {
+        return FixSettings.isOn(FixSettings.PLANT_NURTURING) && super.hasAbility(entity, ignoreCreativeMode);
+    }
+
+    @Override
+    public boolean canUse(LivingEntity entity, boolean hasToHaveAbility, boolean doesConsumeSpirituality, boolean isCopied) {
+        return FixSettings.isOn(FixSettings.PLANT_NURTURING) && super.canUse(entity, hasToHaveAbility, doesConsumeSpirituality, isCopied);
+    }
+
     @Override
     public void onAbilityUse(Level level, LivingEntity entity) {
+        if (!FixSettings.isOn(FixSettings.PLANT_NURTURING)) return;
         if (!(level instanceof ServerLevel server)) return;
 
         int seq = Math.max(0, Math.min(9, AbilityUtil.getSeqWithArt(entity, this)));

@@ -11,12 +11,19 @@
   "FireRavensMixin",
   "FoolCardPickupMixin",
   "SequenceLimitContainerMixin",
-  "SequenceLimitInventoryMixin"
+  "SequenceLimitInventoryMixin",
+  "PassiveDisableMixin",
+  "CombatPryingDisableMixin",
+  "MetaAwarenessDisableMixin",
+  "SpiritualIntuitionDisableMixin",
+  "WitchcraftDisableMixin"
 ],
   "client": [
     "SpiritVisionOverlayMixin",
     "VfxManagerMixin",
-    "IngravVfxMixin"
+    "IngravVfxMixin",
+    "IntrospectPassiveScrollMixin",
+    "IntrospectFixesPanelMixin"
   ],
   "injectors": {
     "defaultRequire": 1
