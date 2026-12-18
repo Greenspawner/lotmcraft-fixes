@@ -21,8 +21,13 @@ public final class PassiveScrollHandler {
 
     @SubscribeEvent
     public static void onScroll(ScreenEvent.MouseScrolled.Pre event) {
+        if (event.getScreen() instanceof FixesViewAccess v && v.lotmcraftFixes$isFixesOpen()) {
+            // The Fixes page's list scrolls instead of the (hidden) passive grid
+            double d = event.getScrollDeltaY();
+            if (d != 0 && v.lotmcraftFixes$scrollFixes(event.getMouseX(), event.getMouseY(), d > 0 ? -1 : 1)) event.setCanceled(true);
+            return;
+        }
         if (!(event.getScreen() instanceof PassiveScrollAccess grid)) return;
-        if (event.getScreen() instanceof FixesViewAccess v && v.lotmcraftFixes$isFixesOpen()) return;
         if (!grid.lotmcraftFixes$isOverPassives(event.getMouseX(), event.getMouseY())) return;
         double delta = event.getScrollDeltaY();
         if (delta == 0) return;

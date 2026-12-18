@@ -20,6 +20,9 @@ public class LotmcraftFixes {
     }
 
     private static void commonSetup(FMLCommonSetupEvent event) {
-        event.enqueueWork(() -> RitualResultRegistry.register(ArtifactShatteringRitual.TYPE, new ArtifactShatteringRitual()));
+        event.enqueueWork(() -> {
+            RitualResultRegistry.register(ArtifactShatteringRitual.TYPE, new ArtifactShatteringRitual());
+            com.green.lotmcraftfixes.acting.FixesActingTasks.register();
+        });
     }
 }

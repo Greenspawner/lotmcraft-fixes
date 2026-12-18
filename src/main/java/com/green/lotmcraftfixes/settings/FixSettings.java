@@ -28,6 +28,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -48,9 +49,24 @@ public final class FixSettings {
     public static final String SPIRIT_VISION_NAMES = "spirit_vision_names";
     public static final String FOOL_CARD_DROPS = "fool_card_drops";
     public static final String PASSIVE_SWITCHING = "passive_switching";
+    public static final String ACTING_PARAGON = "acting_paragon";
+    public static final String ACTING_HANGED_MAN = "acting_hanged_man";
+    public static final String LOCK_UNIQUENESS_SEFIROT = "lock_uniqueness_sefirot";
+    public static final String FIRE_ARMOR_COST = "fire_armor_cost";
+    public static final String LAST_CHANCE_THRESHOLDS = "last_chance_thresholds";
+    public static final String PER_PLAYER_FIRE_ARMOR = "per_player_fire_armor";
 
     public static final List<String> IDS = List.of(SPEAR_DISMOUNT, PLANT_NURTURING, PERMANENT_SEALS, FIRE_RAVENS,
-            ARTIFACT_SHATTERING, CHARACTERISTIC_DESPAWN, SPIRIT_VISION_NAMES, FOOL_CARD_DROPS, PASSIVE_SWITCHING);
+            ARTIFACT_SHATTERING, CHARACTERISTIC_DESPAWN, SPIRIT_VISION_NAMES, FOOL_CARD_DROPS, PASSIVE_SWITCHING,
+            ACTING_PARAGON, ACTING_HANGED_MAN, LOCK_UNIQUENESS_SEFIROT, FIRE_ARMOR_COST,
+            LAST_CHANCE_THRESHOLDS, PER_PLAYER_FIRE_ARMOR);
+
+    /** Switches that start off in a world until someone turns them on; all others start on. */
+    public static final Set<String> OFF_BY_DEFAULT = Set.of(LOCK_UNIQUENESS_SEFIROT);
+
+    public static boolean defaultValue(String id) {
+        return !OFF_BY_DEFAULT.contains(id);
+    }
 
     private static final Map<String, Boolean> SERVER_VALUES = new ConcurrentHashMap<>();
     private static volatile Map<String, Boolean> clientValues = Map.of();
@@ -60,12 +76,12 @@ public final class FixSettings {
     /** Is this change switched on? Uses the server's values on the server thread, the synced copy on the client. */
     public static boolean isOn(String id) {
         boolean server = FMLEnvironment.dist.isDedicatedServer() || EffectiveSide.get().isServer();
-        return (server ? SERVER_VALUES : clientValues).getOrDefault(id, true);
+        return (server ? SERVER_VALUES : clientValues).getOrDefault(id, defaultValue(id));
     }
 
     /** The synced copy, for the settings panel. */
     public static boolean isOnClient(String id) {
-        return clientValues.getOrDefault(id, true);
+        return clientValues.getOrDefault(id, defaultValue(id));
     }
 
     // ---------------------------------------------------------------- changing (server)
@@ -77,7 +93,7 @@ public final class FixSettings {
     /** Sets a switch, saves it with the world and tells every player. */
     public static void set(MinecraftServer server, String id, boolean on) {
         if (!IDS.contains(id)) return;
-        boolean old = SERVER_VALUES.getOrDefault(id, true);
+        boolean old = SERVER_VALUES.getOrDefault(id, defaultValue(id));
         SERVER_VALUES.put(id, on);
         Data data = data(server);
         data.values.put(id, on);
