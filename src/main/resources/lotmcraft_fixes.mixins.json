@@ -16,7 +16,8 @@
   "CombatPryingDisableMixin",
   "MetaAwarenessDisableMixin",
   "SpiritualIntuitionDisableMixin",
-  "WitchcraftDisableMixin"
+  "WitchcraftDisableMixin",
+    "ShatterRitualVariantsMixin"
 ],
   "client": [
     "SpiritVisionOverlayMixin",

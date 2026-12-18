@@ -9,6 +9,7 @@ import de.jakob.lotm.gui.custom.introspect.IntrospectScreen;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -51,6 +52,8 @@ public abstract class IntrospectFixesPanelMixin extends AbstractContainerScreen<
     @Unique private boolean lotmcraftFixes$showFixes;
 
     // The page's inner area inside LOTMCraft's frame (the frame is 192 x 249; its contents start 14 in)
+    // Level with LOTMCraft's first tab (Abilities) on the other side
+    @Unique private static final int lotmcraftFixes$TAB_Y = 10;
     @Unique private static final int lotmcraftFixes$IN_X = 14;
     @Unique private static final int lotmcraftFixes$IN_W = 164;
     @Unique private static final int lotmcraftFixes$ROWS_Y = 46;
@@ -77,14 +80,22 @@ public abstract class IntrospectFixesPanelMixin extends AbstractContainerScreen<
             this.lotmcraftFixes$showFixes = false;
             return;
         }
-        // Next free slot below "Allies" (LOTMCraft's tabs are 25 pixels apart, Allies is at 185)
-        this.addSideTab("Fixes", null, 210, this.lotmcraftFixes$showFixes, b -> {
-            boolean open = !this.lotmcraftFixes$showFixes;
-            this.showAbilities = this.showQuests = this.showActing = this.showAllies = false;
-            this.showCorruption = this.showCharList = this.showWounds = false;
-            this.lotmcraftFixes$showFixes = open;
-            this.updateButtonPositions();
-        });
+        // The tab sits on the right of the frame, where LOTMCraft's drawers open. While one of those
+        // drawers is open the tab is left out, so it never covers them (the left column stays LOTMCraft's).
+        boolean drawerOpen = this.showAbilities || this.showQuests || this.showActing || this.showAllies
+                || this.showCorruption || this.showCharList || this.showWounds;
+        if (!drawerOpen) {
+            int before = this.children().size();
+            this.addSideTab("Fixes", null, lotmcraftFixes$TAB_Y, this.lotmcraftFixes$showFixes, b -> {
+                this.lotmcraftFixes$showFixes = !this.lotmcraftFixes$showFixes;
+                this.updateButtonPositions();
+            });
+            // LOTMCraft builds side tabs for the left column; move this one to the right edge, mirrored
+            // (it overlaps the frame by 2 pixels and grows outwards when selected, like the left tabs)
+            if (this.children().size() > before && this.children().get(this.children().size() - 1) instanceof AbstractWidget tab) {
+                tab.setX(this.leftPos + this.imageWidth - 2);
+            }
+        }
 
         if (!this.lotmcraftFixes$showFixes) return;
         int x = this.leftPos + lotmcraftFixes$IN_X;
