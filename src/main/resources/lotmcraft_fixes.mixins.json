@@ -24,7 +24,9 @@
     "FireArmorCostMixin",
     "LastChanceThresholdMixin",
     "FireArmorAccessor",
-    "FireArmorPerPlayerMixin"
+    "FireArmorPerPlayerMixin",
+    "SolarAuraRegenMixin",
+    "SolarAuraAllyPurifyMixin"
 ],
   "client": [
     "SpiritVisionOverlayMixin",

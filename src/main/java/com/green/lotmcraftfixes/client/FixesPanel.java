@@ -93,6 +93,12 @@ public final class FixesPanel {
         register(new Entry(FixSettings.PER_PLAYER_FIRE_ARMOR, "Fire Armor per player",
                 "Each Red Priest has their own Fire Armor plates, so two wearers no longer break each other's armor",
                 Category.FIX, List.of("red_priest")));
+        register(new Entry(FixSettings.SOLAR_AURA_REGEN, "Sun aura Regeneration",
+                "Solar Oath and Purification Halo's Regeneration actually heals (it never did)",
+                Category.FIX, List.of("sun")));
+        register(new Entry(FixSettings.SOLAR_AURA_ALLIES, "Sun auras spare allies",
+                "Solar Oath, Purification Halo and Praise the Sun no longer purify your allies",
+                Category.FIX, List.of("sun")));
         register(new Entry(FixSettings.LAST_CHANCE_THRESHOLDS, "Last Chance health",
                 "Last Chance starts below 15% health and wears off at 50%, as described, instead of 10% and 30%",
                 Category.FIX, List.of("black_emperor")));

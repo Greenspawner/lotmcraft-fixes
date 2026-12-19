@@ -55,11 +55,14 @@ public final class FixSettings {
     public static final String FIRE_ARMOR_COST = "fire_armor_cost";
     public static final String LAST_CHANCE_THRESHOLDS = "last_chance_thresholds";
     public static final String PER_PLAYER_FIRE_ARMOR = "per_player_fire_armor";
+    public static final String SOLAR_AURA_REGEN = "solar_aura_regen";
+    public static final String SOLAR_AURA_ALLIES = "solar_aura_allies";
 
     public static final List<String> IDS = List.of(SPEAR_DISMOUNT, PLANT_NURTURING, PERMANENT_SEALS, FIRE_RAVENS,
             ARTIFACT_SHATTERING, CHARACTERISTIC_DESPAWN, SPIRIT_VISION_NAMES, FOOL_CARD_DROPS, PASSIVE_SWITCHING,
             ACTING_PARAGON, ACTING_HANGED_MAN, LOCK_UNIQUENESS_SEFIROT, FIRE_ARMOR_COST,
-            LAST_CHANCE_THRESHOLDS, PER_PLAYER_FIRE_ARMOR);
+            LAST_CHANCE_THRESHOLDS, PER_PLAYER_FIRE_ARMOR, SOLAR_AURA_REGEN,
+            SOLAR_AURA_ALLIES);
 
     /** Switches that start off in a world until someone turns them on; all others start on. */
     public static final Set<String> OFF_BY_DEFAULT = Set.of(LOCK_UNIQUENESS_SEFIROT);
