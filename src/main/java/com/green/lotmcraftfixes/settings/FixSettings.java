@@ -32,7 +32,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * World-wide on/off switches for the changes LOTMCraft Fixes makes. Every switch starts on.
+ * World-wide on/off switches for the changes LOTMCraft Fixes makes. Switches start on, except those in OFF_BY_DEFAULT.
  *
  * The values are saved with the world, sent to every player so client-side parts follow them too,
  * and can only be changed by the singleplayer host or an operator (permission level 2).
@@ -68,7 +68,7 @@ public final class FixSettings {
             SOLAR_AURA_ALLIES, CONVERGENCE_TIMER, LOST_CONTROL_REGRESSION, STACK_PROMPT);
 
     /** Switches that start off in a world until someone turns them on; all others start on. */
-    public static final Set<String> OFF_BY_DEFAULT = Set.of(LOCK_UNIQUENESS_SEFIROT);
+    public static final Set<String> OFF_BY_DEFAULT = Set.of(LOCK_UNIQUENESS_SEFIROT, LOST_CONTROL_REGRESSION);
 
     public static boolean defaultValue(String id) {
         return !OFF_BY_DEFAULT.contains(id);
