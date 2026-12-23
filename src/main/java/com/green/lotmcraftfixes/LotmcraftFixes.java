@@ -17,6 +17,7 @@ public class LotmcraftFixes {
         modEventBus.addListener(LotmcraftFixes::commonSetup);
         DisabledPassives.init(modEventBus);
         FixSettings.init(modEventBus);
+        com.green.lotmcraftfixes.stacking.StackPrompt.init(modEventBus);
     }
 
     private static void commonSetup(FMLCommonSetupEvent event) {

@@ -107,6 +107,12 @@ public final class FixesPanel {
         register(new Entry(FixSettings.LOCK_UNIQUENESS_SEFIROT, "Lock uniqueness and sefirot",
                 "A player who dies keeps their Uniqueness and Sefirot, even if they regress out of the pathway",
                 Category.ADDITION, List.of()));
+        register(new Entry(FixSettings.LOST_CONTROL_REGRESSION, "Lost control regression",
+                "Sequence 4 and stronger regress when they die from losing control, even with death regression off",
+                Category.ADDITION, List.of()));
+        register(new Entry(FixSettings.STACK_PROMPT, "Stacking confirmation",
+                "Using a characteristic asks first, and shows what stacking it needs and does",
+                Category.ADDITION, List.of()));
         register(new Entry(FixSettings.ACTING_PARAGON, "Acting methods",
                 "27 acting methods for Paragon Sequences 9 to 1", Category.ADDITION, List.of("paragon")));
         register(new Entry(FixSettings.ACTING_HANGED_MAN, "Acting methods",

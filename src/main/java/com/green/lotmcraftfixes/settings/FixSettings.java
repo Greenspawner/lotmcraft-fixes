@@ -58,12 +58,14 @@ public final class FixSettings {
     public static final String SOLAR_AURA_REGEN = "solar_aura_regen";
     public static final String SOLAR_AURA_ALLIES = "solar_aura_allies";
     public static final String CONVERGENCE_TIMER = "convergence_timer";
+    public static final String LOST_CONTROL_REGRESSION = "lost_control_regression";
+    public static final String STACK_PROMPT = "stack_prompt";
 
     public static final List<String> IDS = List.of(SPEAR_DISMOUNT, PLANT_NURTURING, PERMANENT_SEALS, FIRE_RAVENS,
             ARTIFACT_SHATTERING, CHARACTERISTIC_DESPAWN, SPIRIT_VISION_NAMES, FOOL_CARD_DROPS, PASSIVE_SWITCHING,
             ACTING_PARAGON, ACTING_HANGED_MAN, LOCK_UNIQUENESS_SEFIROT, FIRE_ARMOR_COST,
             LAST_CHANCE_THRESHOLDS, PER_PLAYER_FIRE_ARMOR, SOLAR_AURA_REGEN,
-            SOLAR_AURA_ALLIES, CONVERGENCE_TIMER);
+            SOLAR_AURA_ALLIES, CONVERGENCE_TIMER, LOST_CONTROL_REGRESSION, STACK_PROMPT);
 
     /** Switches that start off in a world until someone turns them on; all others start on. */
     public static final Set<String> OFF_BY_DEFAULT = Set.of(LOCK_UNIQUENESS_SEFIROT);
