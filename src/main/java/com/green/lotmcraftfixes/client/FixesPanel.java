@@ -67,6 +67,8 @@ public final class FixesPanel {
                 "The passive grid scrolls when you have more than 18 passives", Category.ADDITION, List.of()));
         register(new Entry(null, "Ally commands",
                 "/ally chat, and ally requests that wait for offline players", Category.ADDITION, List.of()));
+        register(new Entry(FixSettings.CONVERGENCE_TIMER, "Convergence Timer",
+                "Players can use /convergence to check their remaining cooldown", Category.ADDITION, List.of()));
 
         // ---- Fixes (not tied to a pathway)
         register(new Entry(FixSettings.CHARACTERISTIC_DESPAWN, "Characteristic despawn",
