@@ -41,7 +41,7 @@ public final class PassiveScrollHandler {
         if (event.getScreen() instanceof FixesViewAccess v && v.lotmcraftFixes$isFixesOpen()) return;
         String id = grid.lotmcraftFixes$passiveIdAt(event.getMouseX(), event.getMouseY());
         if (id == null || !DisabledPassives.canToggle(id) || !FixSettings.isOnClient(FixSettings.PASSIVE_SWITCHING)) return;
-        DisabledPassives.requestToggle(id);
+        DisabledPassives.requestToggle(Minecraft.getInstance().player, id);
         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
         event.setCanceled(true);
     }

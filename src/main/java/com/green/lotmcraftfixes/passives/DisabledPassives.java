@@ -29,7 +29,9 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
 
@@ -67,8 +69,13 @@ public final class DisabledPassives {
         return !UNTOGGLEABLE.contains(id);
     }
 
-    /** Disabled passive ids of the local player, as last sent by the server. Client side only. */
+    private static final int RESET = -1;
+
+    /** Disabled passive ids of the local player: what the server last sent, plus clicks it has not answered yet. Client side only. */
     private static volatile Set<String> clientDisabled = Set.of();
+    private static Set<String> serverDisabled = Set.of();
+    private static final Map<Integer, TogglePayload> PENDING = new LinkedHashMap<>();
+    private static int lastClick;
 
     /** While true on this thread, disabled passives still count as applying (used to list them in the UI). */
     private static final ThreadLocal<Boolean> BYPASS = ThreadLocal.withInitial(() -> false);
@@ -126,14 +133,9 @@ public final class DisabledPassives {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             BeyonderDataTickHandler.invalidateCache(player);
             for (String id : player.getData(DISABLED)) {
-                PassiveAbility ability = PassiveAbilityHandler.getById(id);
-                if (ability == null || !canToggle(id)) continue;
-                ability.invalidateCache(player);
-                if (!withBypass(() -> ability.shouldApplyTo(player))) continue;
-                if (nowOn) {
-                    ability.onPassiveAbilityRemoved(player, player.serverLevel());
-                } else {
-                    ability.onPassiveAbilityGained(player, player.serverLevel());
+                if (!canToggle(id)) continue;
+                for (PassiveAbility ability : owned(player, id)) {
+                    if (nowOn) switchedOff(player, ability); else ability.onPassiveAbilityGained(player, player.serverLevel());
                 }
             }
         }
@@ -151,7 +153,19 @@ public final class DisabledPassives {
 
     // ---------------------------------------------------------------- toggling (server)
 
-    public static void toggle(ServerPlayer player, String id) {
+    /** Every registered passive with this id that the player has. LOTMCraft registers a few ids twice. */
+    private static List<PassiveAbility> owned(ServerPlayer player, String id) {
+        List<PassiveAbility> found = new ArrayList<>();
+        for (PassiveAbility ability : PassiveAbilityHandler.passiveAbilities) {
+            if (!ability.getId().equals(id)) continue;
+            ability.invalidateCache(player);
+            if (withBypass(() -> ability.shouldApplyTo(player))) found.add(ability);
+        }
+        return found;
+    }
+
+    /** Switches a passive off or on. Asking for the state it is already in does nothing. */
+    public static void setDisabled(ServerPlayer player, String id, boolean disable) {
         PassiveAbility ability = PassiveAbilityHandler.getById(id);
         if (ability == null) return;
         if (!switchingEnabled()) {
@@ -165,57 +179,55 @@ public final class DisabledPassives {
         }
 
         Set<String> disabled = new HashSet<>(player.getData(DISABLED));
-        boolean nowDisabled;
-        if (disabled.remove(id)) {
-            nowDisabled = false;
-        } else {
-            // Only passives the player actually has can be switched off
-            boolean has = withBypass(() -> ability.shouldApplyTo(player));
-            if (!has) return;
-            disabled.add(id);
-            nowDisabled = true;
-        }
+        if (disabled.contains(id) == disable) return;
+        List<PassiveAbility> owned = owned(player, id);
+        // Only passives the player actually has can be switched off
+        if (disable && owned.isEmpty()) return;
+        if (disable) disabled.add(id); else disabled.remove(id);
         player.setData(DISABLED, List.copyOf(disabled));
 
-        // Let the passive clean up (or set itself up again), and make LOTMCraft re-check which passives apply
-        ability.invalidateCache(player);
+        // Make LOTMCraft re-check which passives apply, then let this one clean up (or set itself up again)
         BeyonderDataTickHandler.invalidateCache(player);
-        if (nowDisabled) {
-            ability.onPassiveAbilityRemoved(player, player.serverLevel());
-        } else {
-            ability.onPassiveAbilityGained(player, player.serverLevel());
+        for (PassiveAbility passive : owned) {
+            if (disable) switchedOff(player, passive); else passive.onPassiveAbilityGained(player, player.serverLevel());
         }
 
         player.displayClientMessage(Component.translatable(
-                nowDisabled ? "passive.lotmcraft_fixes.disabled" : "passive.lotmcraft_fixes.enabled",
+                disable ? "passive.lotmcraft_fixes.disabled" : "passive.lotmcraft_fixes.enabled",
                 ability.getName().copy().withStyle(ChatFormatting.WHITE))
-                .withStyle(nowDisabled ? ChatFormatting.RED : ChatFormatting.GREEN), true);
-        sync(player);
+                .withStyle(disable ? ChatFormatting.RED : ChatFormatting.GREEN), true);
     }
 
-    public static void sync(ServerPlayer player) {
-        PacketDistributor.sendToPlayer(player, new SyncPayload(new ArrayList<>(player.getData(DISABLED))));
+    private static void switchedOff(ServerPlayer player, PassiveAbility passive) {
+        passive.onPassiveAbilityRemoved(player, player.serverLevel());
+        PassiveLeftovers.clear(player, passive);
+    }
+
+    /** ack: the last click this answers, 0 for none, or RESET when the client should forget its pending clicks. */
+    private static void sync(ServerPlayer player, int ack) {
+        PacketDistributor.sendToPlayer(player, new SyncPayload(new ArrayList<>(player.getData(DISABLED)), ack));
     }
 
     private static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer sp) sync(sp);
+        if (event.getEntity() instanceof ServerPlayer sp) sync(sp, RESET);
     }
 
     private static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
-        if (event.getEntity() instanceof ServerPlayer sp) sync(sp);
+        if (event.getEntity() instanceof ServerPlayer sp) sync(sp, 0);
     }
 
     private static void onChangeDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
-        if (event.getEntity() instanceof ServerPlayer sp) sync(sp);
+        if (event.getEntity() instanceof ServerPlayer sp) sync(sp, 0);
     }
 
     // ---------------------------------------------------------------- network
 
-    public record TogglePayload(String id) implements CustomPacketPayload {
+    public record TogglePayload(String id, boolean disable, int click) implements CustomPacketPayload {
         public static final Type<TogglePayload> TYPE =
                 new Type<>(ResourceLocation.fromNamespaceAndPath(LotmcraftFixes.MODID, "toggle_passive"));
         public static final StreamCodec<ByteBuf, TogglePayload> CODEC =
-                ByteBufCodecs.STRING_UTF8.map(TogglePayload::new, TogglePayload::id);
+                StreamCodec.composite(ByteBufCodecs.STRING_UTF8, TogglePayload::id, ByteBufCodecs.BOOL, TogglePayload::disable,
+                        ByteBufCodecs.VAR_INT, TogglePayload::click, TogglePayload::new);
 
         @Override
         public Type<? extends CustomPacketPayload> type() {
@@ -223,11 +235,12 @@ public final class DisabledPassives {
         }
     }
 
-    public record SyncPayload(List<String> ids) implements CustomPacketPayload {
+    public record SyncPayload(List<String> ids, int ack) implements CustomPacketPayload {
         public static final Type<SyncPayload> TYPE =
                 new Type<>(ResourceLocation.fromNamespaceAndPath(LotmcraftFixes.MODID, "sync_disabled_passives"));
         public static final StreamCodec<ByteBuf, SyncPayload> CODEC =
-                ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()).map(SyncPayload::new, SyncPayload::ids);
+                StreamCodec.composite(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), SyncPayload::ids,
+                        ByteBufCodecs.VAR_INT, SyncPayload::ack, SyncPayload::new);
 
         @Override
         public Type<? extends CustomPacketPayload> type() {
@@ -236,29 +249,45 @@ public final class DisabledPassives {
     }
 
     private static void registerPayloads(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("1");
+        var registrar = event.registrar("2");
         registrar.playToServer(TogglePayload.TYPE, TogglePayload.CODEC, DisabledPassives::handleToggle);
         registrar.playToClient(SyncPayload.TYPE, SyncPayload.CODEC, DisabledPassives::handleSync);
     }
 
     private static void handleToggle(TogglePayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
-            if (context.player() instanceof ServerPlayer sp) toggle(sp, payload.id());
+            if (!(context.player() instanceof ServerPlayer sp)) return;
+            setDisabled(sp, payload.id(), payload.disable());
+            sync(sp, payload.click()); // also when refused, so the client's icon goes back
         });
     }
 
     private static void handleSync(SyncPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
-            clientDisabled = Set.copyOf(payload.ids());
-            // Client-side copies of the passive caches may hold the old answer
-            Player player = context.player();
-            BeyonderDataTickHandler.invalidateCache(player);
+            serverDisabled = Set.copyOf(payload.ids());
+            if (payload.ack() == RESET) PENDING.clear();
+            else PENDING.keySet().removeIf(click -> click <= payload.ack());
+            updateClient(context.player());
         });
     }
 
-    /** Asks the server to switch a passive off or on. Client side. */
-    public static void requestToggle(String id) {
-        PacketDistributor.sendToServer(new TogglePayload(id));
+    private static void updateClient(Player player) {
+        Set<String> now = new HashSet<>(serverDisabled);
+        for (TogglePayload click : PENDING.values()) {
+            if (click.disable()) now.add(click.id()); else now.remove(click.id());
+        }
+        if (now.equals(clientDisabled)) return;
+        clientDisabled = Set.copyOf(now);
+        // Client-side copies of the passive caches may hold the old answer
+        if (player != null) BeyonderDataTickHandler.invalidateCache(player);
+    }
+
+    /** Switches a passive off or on: shown at once, then confirmed or undone by the server. Client side. */
+    public static void requestToggle(Player player, String id) {
+        TogglePayload click = new TogglePayload(id, !clientDisabled.contains(id), ++lastClick);
+        PENDING.put(click.click(), click);
+        updateClient(player);
+        PacketDistributor.sendToServer(click);
     }
 
     /** Keeps client-only class references out of the common code path. */

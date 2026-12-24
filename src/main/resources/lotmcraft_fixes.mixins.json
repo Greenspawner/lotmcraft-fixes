@@ -10,6 +10,7 @@
   "ArtifactSealingMixin",
   "FoolCardPickupMixin",
   "PassiveDisableMixin",
+  "PassiveListCacheMixin",
   "CombatPryingDisableMixin",
   "MetaAwarenessDisableMixin",
   "SpiritualIntuitionDisableMixin",
