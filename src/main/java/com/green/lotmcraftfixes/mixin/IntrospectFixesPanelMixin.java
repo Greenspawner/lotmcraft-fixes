@@ -46,6 +46,8 @@ public abstract class IntrospectFixesPanelMixin extends AbstractContainerScreen<
     @Shadow private boolean showCorruption;
     @Shadow private boolean showCharList;
     @Shadow private boolean showWounds;
+    @Shadow private boolean showCodex;
+    @Shadow private boolean showFaction;
 
     @Shadow private void addSideTab(String label, ResourceLocation icon, int yOffset, boolean selected, Button.OnPress press) {}
     @Shadow private void updateButtonPositions() {}
@@ -123,7 +125,7 @@ public abstract class IntrospectFixesPanelMixin extends AbstractContainerScreen<
         // The tab sits on the right of the frame, where LOTMCraft's drawers open. While one of those
         // drawers is open the tab is left out, so it never covers them (the left column stays LOTMCraft's).
         boolean drawerOpen = this.showAbilities || this.showQuests || this.showActing || this.showAllies
-                || this.showCorruption || this.showCharList || this.showWounds;
+                || this.showCorruption || this.showCharList || this.showWounds || this.showCodex || this.showFaction;
         if (!drawerOpen) {
             int before = this.children().size();
             this.addSideTab("Fixes", null, lotmcraftFixes$TAB_Y, this.lotmcraftFixes$showFixes, b -> {

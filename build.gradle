@@ -134,7 +134,7 @@ dependencies {
     // Example project dependency using a sister or child project:
     // implementation project(":myproject")
 
-    implementation files('libs/lotmcraft-1.14.jar')
+    implementation files('libs/lotmcraft-1.14.1.jar')
     runtimeOnly files('libs/TerraBlender-neoforge-1.21.1-4.1.0.8.jar')
 
     // For more info:

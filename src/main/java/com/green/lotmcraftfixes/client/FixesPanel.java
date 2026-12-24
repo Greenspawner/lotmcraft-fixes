@@ -77,8 +77,6 @@ public final class FixesPanel {
                 "Spirit Vision scrambles the names of invisible players", Category.FIX, List.of()));
         register(new Entry(FixSettings.FOOL_CARD_DROPS, "No Fool card drops",
                 "Stuck ability projectiles don't give Fool cards", Category.FIX, List.of()));
-        register(new Entry(null, "Ingredient limit",
-                "Ingredients used by lower-sequence recipes no longer vanish under the sequence limit", Category.FIX, List.of()));
 
         // ---- Pathway changes
         register(new Entry(FixSettings.PERMANENT_SEALS, "Permanent seals",
@@ -87,22 +85,17 @@ public final class FixesPanel {
                 "Mother's Plant Nurturing ability is available", Category.ADDITION, List.of("mother")));
         register(new Entry(FixSettings.SPEAR_DISMOUNT, "Spear dismount",
                 "Red Priests can get off the Flaming Spear", Category.FIX, List.of("red_priest")));
-        register(new Entry(FixSettings.FIRE_RAVENS, "Seq 7 Fire Ravens",
-                "Red Priest Sequence 7 summons a fire raven", Category.FIX, List.of("red_priest")));
         register(new Entry(FixSettings.FIRE_ARMOR_COST, "Fire Armor cost",
                 "Each hit Fire Armor blocks costs 2% of your spirituality, as described, instead of half of it",
                 Category.FIX, List.of("red_priest")));
         register(new Entry(FixSettings.PER_PLAYER_FIRE_ARMOR, "Fire Armor per player",
                 "Each Red Priest has their own Fire Armor plates, so two wearers no longer break each other's armor",
                 Category.FIX, List.of("red_priest")));
-        register(new Entry(FixSettings.SOLAR_AURA_REGEN, "Sun aura Regeneration",
-                "Solar Oath and Purification Halo's Regeneration actually heals (it never did)",
-                Category.FIX, List.of("sun")));
         register(new Entry(FixSettings.SOLAR_AURA_ALLIES, "Sun auras spare allies",
                 "Solar Oath, Purification Halo and Praise the Sun no longer purify your allies",
                 Category.FIX, List.of("sun")));
         register(new Entry(FixSettings.LAST_CHANCE_THRESHOLDS, "Last Chance health",
-                "Last Chance starts below 15% health and wears off at 50%, as described, instead of 10% and 30%",
+                "Last Chance starts below 15% health and wears off at 50%, as described (LOTMCraft: 10% and 30%; Sequence 2 and up keep starting at 20%)",
                 Category.FIX, List.of("black_emperor")));
         register(new Entry(FixSettings.LOCK_UNIQUENESS_SEFIROT, "Lock uniqueness and sefirot",
                 "A player who dies keeps their Uniqueness and Sefirot, even if they regress out of the pathway",
@@ -113,10 +106,6 @@ public final class FixesPanel {
         register(new Entry(FixSettings.STACK_PROMPT, "Stacking confirmation",
                 "Using a characteristic asks first, and shows what stacking it needs and does",
                 Category.ADDITION, List.of()));
-        register(new Entry(FixSettings.ACTING_PARAGON, "Acting methods",
-                "27 acting methods for Paragon Sequences 9 to 1", Category.ADDITION, List.of("paragon")));
-        register(new Entry(FixSettings.ACTING_HANGED_MAN, "Acting methods",
-                "27 acting methods for Hanged Man Sequences 9 to 1", Category.ADDITION, List.of("hanged_man")));
     }
 
     /** General entries for the Additions tab (additions) or the Fixes tab (fixes and changes). */

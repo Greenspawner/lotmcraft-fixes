@@ -98,6 +98,6 @@ config = "${mod_id}.mixins.json"
 [[dependencies.${mod_id}]]
 modId = "lotmcraft"
 type = "required"
-versionRange = "[1.14,)"
+versionRange = "[1.14.1,)"
 ordering = "AFTER"
 side = "BOTH"

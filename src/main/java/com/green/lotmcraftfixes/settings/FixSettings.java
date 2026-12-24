@@ -43,28 +43,24 @@ public final class FixSettings {
     public static final String SPEAR_DISMOUNT = "spear_dismount";
     public static final String PLANT_NURTURING = "plant_nurturing";
     public static final String PERMANENT_SEALS = "permanent_seals";
-    public static final String FIRE_RAVENS = "fire_ravens";
     public static final String ARTIFACT_SHATTERING = "artifact_shattering";
     public static final String CHARACTERISTIC_DESPAWN = "characteristic_despawn";
     public static final String SPIRIT_VISION_NAMES = "spirit_vision_names";
     public static final String FOOL_CARD_DROPS = "fool_card_drops";
     public static final String PASSIVE_SWITCHING = "passive_switching";
-    public static final String ACTING_PARAGON = "acting_paragon";
-    public static final String ACTING_HANGED_MAN = "acting_hanged_man";
     public static final String LOCK_UNIQUENESS_SEFIROT = "lock_uniqueness_sefirot";
     public static final String FIRE_ARMOR_COST = "fire_armor_cost";
     public static final String LAST_CHANCE_THRESHOLDS = "last_chance_thresholds";
     public static final String PER_PLAYER_FIRE_ARMOR = "per_player_fire_armor";
-    public static final String SOLAR_AURA_REGEN = "solar_aura_regen";
     public static final String SOLAR_AURA_ALLIES = "solar_aura_allies";
     public static final String CONVERGENCE_TIMER = "convergence_timer";
     public static final String LOST_CONTROL_REGRESSION = "lost_control_regression";
     public static final String STACK_PROMPT = "stack_prompt";
 
-    public static final List<String> IDS = List.of(SPEAR_DISMOUNT, PLANT_NURTURING, PERMANENT_SEALS, FIRE_RAVENS,
+    public static final List<String> IDS = List.of(SPEAR_DISMOUNT, PLANT_NURTURING, PERMANENT_SEALS,
             ARTIFACT_SHATTERING, CHARACTERISTIC_DESPAWN, SPIRIT_VISION_NAMES, FOOL_CARD_DROPS, PASSIVE_SWITCHING,
-            ACTING_PARAGON, ACTING_HANGED_MAN, LOCK_UNIQUENESS_SEFIROT, FIRE_ARMOR_COST,
-            LAST_CHANCE_THRESHOLDS, PER_PLAYER_FIRE_ARMOR, SOLAR_AURA_REGEN,
+            LOCK_UNIQUENESS_SEFIROT, FIRE_ARMOR_COST,
+            LAST_CHANCE_THRESHOLDS, PER_PLAYER_FIRE_ARMOR,
             SOLAR_AURA_ALLIES, CONVERGENCE_TIMER, LOST_CONTROL_REGRESSION, STACK_PROMPT);
 
     /** Switches that start off in a world until someone turns them on; all others start on. */
