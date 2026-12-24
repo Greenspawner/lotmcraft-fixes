@@ -1,6 +1,7 @@
 package com.green.lotmcraftfixes.passives;
 
 import com.mojang.logging.LogUtils;
+import de.jakob.lotm.beyonders.abilities.black_emperor.passives.EndlessDefinitionAbility;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.common.SpiritVisionAbility;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbility;
@@ -9,6 +10,7 @@ import net.minecraft.world.entity.Entity;
 
 import java.lang.reflect.Field;
 import java.util.Collection;
+import java.util.Iterator;
 import java.util.Map;
 
 /**
@@ -24,7 +26,25 @@ final class PassiveLeftovers {
             case "riptide_ability" -> player.getData(ModAttachments.MULTIPLIER_MODIFIER_COMPONENT).modifiers.remove("riptide");
             case "malice_sense_ability", "mirror_sight_ability" -> clearGlow(player, passive, "GLOWING");
             case "high_spirituality_darkness_ability" -> clearGlow(player, passive, "HIGHLIGHTED");
+            case "endless_definition_ability" -> disarmRedefinitions(player);
             default -> {}
+        }
+    }
+
+    /** Enemies already marked would still have their next ability redefined. */
+    private static void disarmRedefinitions(ServerPlayer player) {
+        try {
+            Field field = EndlessDefinitionAbility.class.getDeclaredField("ROLLS");
+            field.setAccessible(true);
+            Iterator<?> rolls = ((Map<?, ?>) field.get(null)).values().iterator();
+            while (rolls.hasNext()) {
+                Object roll = rolls.next();
+                Field owner = roll.getClass().getDeclaredField("owner");
+                owner.setAccessible(true);
+                if (player.getUUID().equals(owner.get(roll))) rolls.remove();
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            LogUtils.getLogger().warn("Could not disarm Endless Definition", e);
         }
     }
 
