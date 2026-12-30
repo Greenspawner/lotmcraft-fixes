@@ -1,0 +1,27 @@
+{
+  "id": "lotmcraft_fixes:corruption_purification",
+  "discovered_from": "lotmcraft_fixes:inextinguishable_light",
+  "candle": "minecraft:yellow_candle",
+  "sacrifices": [
+    { "item": "lotmcraft:one_pound", "count": 32 },
+    { "item": "lotmcraft:unshadowed_characteristic", "count": 1 },
+    { "item": "minecraft:gold_block", "count": 16 }
+  ],
+  "honorific": {
+    "lines": [
+      "The Inextinguishable Light that cannot be exalted;",
+      "The God of Order and Contract overseeing Babylon;",
+      "The Absolute Radiance of Apollyon"
+    ]
+  },
+  "conditions": { "min_sequence": 10 },
+  "particle_color": { "r": 1.0, "g": 0.88, "b": 0.35 },
+  "book_color": "YELLOW",
+  "duration_ticks": 200,
+  "failure_chance": 0.0,
+  "backlash": { "type": "holy_light", "power": 1 },
+  "result": {
+    "type": "lotmcraft_fixes:purify_corruption",
+    "params": {}
+  }
+}

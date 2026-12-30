@@ -61,6 +61,8 @@ public final class FixesPanel {
         // ---- Additions (not tied to a pathway)
         register(new Entry(FixSettings.ARTIFACT_SHATTERING, "Artifact Shattering",
                 "The Divine Manufacturer ritual shatters sealed artifacts into characteristics", Category.ADDITION, List.of()));
+        register(new Entry(FixSettings.CORRUPTION_PURIFICATION, "Corruption Purification",
+                "The Inextinguishable Light ritual removes all corruption from the Beyonder who performs it", Category.ADDITION, List.of()));
         register(new Entry(FixSettings.PASSIVE_SWITCHING, "Passive switching",
                 "Players can switch their passives off in this menu", Category.ADDITION, List.of()));
         register(new Entry(null, "Passive scrolling",

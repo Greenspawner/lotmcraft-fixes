@@ -3,6 +3,7 @@ package com.green.lotmcraftfixes;
 import com.green.lotmcraftfixes.passives.DisabledPassives;
 import com.green.lotmcraftfixes.settings.FixSettings;
 import com.green.lotmcraftfixes.ritual.ArtifactShatteringRitual;
+import com.green.lotmcraftfixes.ritual.CorruptionPurificationRitual;
 import de.jakob.lotm.beyonders.rituals.RitualResultRegistry;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -23,6 +24,7 @@ public class LotmcraftFixes {
     private static void commonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
             RitualResultRegistry.register(ArtifactShatteringRitual.TYPE, new ArtifactShatteringRitual());
+            RitualResultRegistry.register(CorruptionPurificationRitual.TYPE, new CorruptionPurificationRitual());
         });
     }
 }

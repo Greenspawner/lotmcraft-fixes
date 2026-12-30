@@ -25,6 +25,8 @@
   "ResurrectionAuthorityDisableMixin",
   "FleshSofteningDisableMixin",
     "ShatterRitualVariantsMixin",
+    "PurificationHonorificMixin",
+    "CorruptionRecordsAccessor",
     "SefirotValidateLockMixin",
     "FireArmorCostMixin",
     "LastChanceThresholdMixin",

@@ -44,6 +44,7 @@ public final class FixSettings {
     public static final String PLANT_NURTURING = "plant_nurturing";
     public static final String PERMANENT_SEALS = "permanent_seals";
     public static final String ARTIFACT_SHATTERING = "artifact_shattering";
+    public static final String CORRUPTION_PURIFICATION = "corruption_purification";
     public static final String CHARACTERISTIC_DESPAWN = "characteristic_despawn";
     public static final String SPIRIT_VISION_NAMES = "spirit_vision_names";
     public static final String FOOL_CARD_DROPS = "fool_card_drops";
@@ -58,7 +59,7 @@ public final class FixSettings {
     public static final String STACK_PROMPT = "stack_prompt";
 
     public static final List<String> IDS = List.of(SPEAR_DISMOUNT, PLANT_NURTURING, PERMANENT_SEALS,
-            ARTIFACT_SHATTERING, CHARACTERISTIC_DESPAWN, SPIRIT_VISION_NAMES, FOOL_CARD_DROPS, PASSIVE_SWITCHING,
+            ARTIFACT_SHATTERING, CORRUPTION_PURIFICATION, CHARACTERISTIC_DESPAWN, SPIRIT_VISION_NAMES, FOOL_CARD_DROPS, PASSIVE_SWITCHING,
             LOCK_UNIQUENESS_SEFIROT, FIRE_ARMOR_COST,
             LAST_CHANCE_THRESHOLDS, PER_PLAYER_FIRE_ARMOR,
             SOLAR_AURA_ALLIES, CONVERGENCE_TIMER, LOST_CONTROL_REGRESSION, STACK_PROMPT);
