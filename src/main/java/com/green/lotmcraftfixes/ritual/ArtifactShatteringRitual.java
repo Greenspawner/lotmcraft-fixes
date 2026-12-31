@@ -41,6 +41,8 @@ public class ArtifactShatteringRitual implements RitualResultHandler {
 
     @Override
     public void perform(Map<String, Object> params, ServerPlayer player, BlockPos ritualCenter, List<ItemStack> sacrifices) {
+        if (!HandledOfferings.claim(sacrifices)) return;
+
         if (!FixSettings.isOn(FixSettings.ARTIFACT_SHATTERING)) {
             // Switched off for this world: hand the artifact back untouched
             for (ItemStack sacrifice : sacrifices) {

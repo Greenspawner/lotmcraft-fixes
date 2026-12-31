@@ -28,7 +28,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.WeakHashMap;
 
 /**
  * Ritual result "lotmcraft_fixes:purify_corruption": removes all corruption from the Beyonder performing it,
@@ -45,19 +44,13 @@ public class CorruptionPurificationRitual implements RitualResultHandler {
     /** LOTMCraft's own light show at the table lasts 120 ticks and would hide the effect, so it waits for that to fade. */
     private static final int EFFECT_DELAY = 110;
 
-    /**
-     * Offerings already handled. Ritualistic Magic Master can repeat a finished ritual with the same offerings,
-     * which must not hand them back a second time. Item stacks compare by identity, so equal lists are the same offering.
-     */
-    private static final Map<List<ItemStack>, Boolean> HANDLED = new WeakHashMap<>();
-
     @Override
     public void perform(Map<String, Object> params, ServerPlayer player, BlockPos ritualCenter) {
     }
 
     @Override
     public void perform(Map<String, Object> params, ServerPlayer player, BlockPos ritualCenter, List<ItemStack> sacrifices) {
-        if (HANDLED.put(sacrifices, Boolean.TRUE) != null) return;
+        if (!HandledOfferings.claim(sacrifices)) return;
 
         if (!FixSettings.isOn(FixSettings.CORRUPTION_PURIFICATION)) {
             refund(player, sacrifices, "disabled");
@@ -152,7 +145,8 @@ public class CorruptionPurificationRitual implements RitualResultHandler {
     }
 
     private static void refund(ServerPlayer player, List<ItemStack> sacrifices, String reason) {
-        give(player, new ItemStack(Items.YELLOW_CANDLE));
+        // Recited with Nature Interaction, the ritual uses no candle or offerings
+        if (!sacrifices.isEmpty()) give(player, new ItemStack(Items.YELLOW_CANDLE));
         for (ItemStack sacrifice : sacrifices) give(player, sacrifice.copy());
         AbilityUtil.sendActionBar(player, message(reason).withStyle(ChatFormatting.GRAY));
     }
