@@ -96,6 +96,9 @@ public final class FixesPanel {
         register(new Entry(FixSettings.SOLAR_AURA_ALLIES, "Sun auras spare allies",
                 "Solar Oath, Purification Halo and Praise the Sun no longer purify your allies",
                 Category.FIX, List.of("sun")));
+        register(new Entry(null, "Clear jurisdictions",
+                "Operators can use /clearjurisdictions to end every Justiciar area and its lingering effects",
+                Category.ADDITION, List.of("justiciar")));
         register(new Entry(FixSettings.LAST_CHANCE_THRESHOLDS, "Last Chance health",
                 "Last Chance starts below 15% health and wears off at 50%, as described (LOTMCraft: 10% and 30%; Sequence 2 and up keep starting at 20%)",
                 Category.FIX, List.of("black_emperor")));

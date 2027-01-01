@@ -27,6 +27,8 @@
     "ShatterRitualVariantsMixin",
     "PurificationHonorificMixin",
     "CorruptionRecordsAccessor",
+    "ConfinementAbilityInvoker",
+    "BalancingZoneAccessor",
     "CharacteristicTrackerAccessor",
     "ConvergenceHuntAccessor",
     "SefirotValidateLockMixin",
