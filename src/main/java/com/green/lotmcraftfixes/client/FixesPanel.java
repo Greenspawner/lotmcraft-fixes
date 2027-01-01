@@ -62,7 +62,7 @@ public final class FixesPanel {
         register(new Entry(FixSettings.ARTIFACT_SHATTERING, "Artifact Shattering",
                 "The Divine Manufacturer ritual shatters sealed artifacts into characteristics", Category.ADDITION, List.of()));
         register(new Entry(FixSettings.CORRUPTION_PURIFICATION, "Corruption Purification",
-                "The Inextinguishable Light ritual removes your corruption, except what foreign characteristics cause", Category.ADDITION, List.of()));
+                "The Inextinguishable Light ritual removes your corruption. What foreign characteristics cause drops to Minor", Category.ADDITION, List.of()));
         register(new Entry(FixSettings.PASSIVE_SWITCHING, "Passive switching",
                 "Players can switch their passives off in this menu", Category.ADDITION, List.of()));
         register(new Entry(null, "Passive scrolling",

@@ -26,6 +26,7 @@
   "FleshSofteningDisableMixin",
     "ShatterRitualVariantsMixin",
     "PurificationHonorificMixin",
+    "CorruptionRecordsAccessor",
     "CharacteristicTrackerAccessor",
     "ConvergenceHuntAccessor",
     "SefirotValidateLockMixin",

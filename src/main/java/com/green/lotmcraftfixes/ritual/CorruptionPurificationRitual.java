@@ -1,5 +1,6 @@
 package com.green.lotmcraftfixes.ritual;
 
+import com.green.lotmcraftfixes.mixin.CorruptionRecordsAccessor;
 import com.green.lotmcraftfixes.settings.FixSettings;
 import de.jakob.lotm.attachments.CorruptionComponent;
 import de.jakob.lotm.beyonders.corruption.CorruptionManager;
@@ -31,8 +32,8 @@ import java.util.UUID;
  * Ritual result "lotmcraft_fixes:purify_corruption": removes the corruption of the Beyonder performing it,
  * both the meter and every tier.
  *
- * Corruption caused by characteristics of a foreign pathway is not touched: the player keeps those
- * characteristics, and keeps the corruption that comes with them.
+ * Corruption caused by characteristics of a foreign pathway is only lowered to Minor, the lowest tier: the
+ * player keeps those characteristics, and some of the corruption that comes with them.
  *
  * If there is nothing the ritual can purify, the offerings are returned.
  */
@@ -61,7 +62,8 @@ public class CorruptionPurificationRitual implements RitualResultHandler {
         CorruptionComponent corruption = CorruptionManager.get(player);
         Map<String, CorruptionTier> purified = purifiedTiers(corruption);
         boolean foreign = !corruption.getPermanentPoints().isEmpty();
-        if (purified.isEmpty() && corruption.getRawTemporary().isEmpty()) {
+        boolean lowered = lowerLocks(corruption);
+        if (purified.isEmpty() && !lowered && corruption.getRawTemporary().isEmpty()) {
             refund(player, sacrifices, foreign ? "only_foreign" : "nothing");
             return;
         }
@@ -101,17 +103,38 @@ public class CorruptionPurificationRitual implements RitualResultHandler {
     }
 
     /**
-     * The tiers the ritual changes, with what is left of each. LOTMCraft counts the corruption that held
-     * characteristics cause as permanent points, 100 per tier, so each pathway only drops to what those cover.
+     * The tiers the ritual changes, with what is left of each: Minor for a pathway whose corruption is caused by
+     * characteristics the player holds, which LOTMCraft counts as 100 or more permanent points, otherwise nothing.
      */
     private static Map<String, CorruptionTier> purifiedTiers(CorruptionComponent corruption) {
         Map<String, Float> foreign = corruption.getPermanentPoints();
         Map<String, CorruptionTier> result = new LinkedHashMap<>();
         corruption.getPermanent().forEach((pathway, tier) -> {
-            int kept = Math.min(tier.level(), (int) (foreign.getOrDefault(pathway, 0F) / 100));
-            if (kept < tier.level()) result.put(pathway, CorruptionTier.fromLevel(kept));
+            CorruptionTier kept = foreign.getOrDefault(pathway, 0F) >= 100 ? CorruptionTier.MINOR : CorruptionTier.NONE;
+            if (tier.isAbove(kept)) result.put(pathway, kept);
         });
         return result;
+    }
+
+    /**
+     * Foreign characteristics lock their corruption at a tier. Without lowering that too, the difference would
+     * show up as a full corruption meter and bring the old tier back.
+     */
+    private static boolean lowerLocks(CorruptionComponent corruption) {
+        int minor = CorruptionTier.MINOR.level();
+        boolean changed = false;
+        if (corruption.getNonAdjFloor() > minor) {
+            corruption.setNonAdjFloor(minor);
+            changed = true;
+        }
+        List<CorruptionComponent.CharRecord> records = ((CorruptionRecordsAccessor) corruption).lotmcraftFixes$records();
+        for (int i = 0; i < records.size(); i++) {
+            CorruptionComponent.CharRecord r = records.get(i);
+            if (r.lock() <= minor) continue;
+            records.set(i, new CorruptionComponent.CharRecord(r.pathway(), r.charSeq(), r.count(), r.eatenAt(), r.kind(), r.pct(), minor));
+            changed = true;
+        }
+        return changed;
     }
 
     private static void refund(ServerPlayer player, List<ItemStack> sacrifices, String reason) {
