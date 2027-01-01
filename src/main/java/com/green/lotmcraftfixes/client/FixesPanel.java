@@ -62,7 +62,7 @@ public final class FixesPanel {
         register(new Entry(FixSettings.ARTIFACT_SHATTERING, "Artifact Shattering",
                 "The Divine Manufacturer ritual shatters sealed artifacts into characteristics", Category.ADDITION, List.of()));
         register(new Entry(FixSettings.CORRUPTION_PURIFICATION, "Corruption Purification",
-                "The Inextinguishable Light ritual removes all corruption from the Beyonder who performs it", Category.ADDITION, List.of()));
+                "The Inextinguishable Light ritual removes your corruption, except what foreign characteristics cause", Category.ADDITION, List.of()));
         register(new Entry(FixSettings.PASSIVE_SWITCHING, "Passive switching",
                 "Players can switch their passives off in this menu", Category.ADDITION, List.of()));
         register(new Entry(null, "Passive scrolling",
@@ -70,7 +70,7 @@ public final class FixesPanel {
         register(new Entry(null, "Ally commands",
                 "/ally chat, and ally requests that wait for offline players", Category.ADDITION, List.of()));
         register(new Entry(FixSettings.CONVERGENCE_TIMER, "Convergence Timer",
-                "Players can use /convergence to check their remaining cooldown", Category.ADDITION, List.of()));
+                "Players can use /convergencetimer to check their cooldown or hunt", Category.ADDITION, List.of()));
 
         // ---- Fixes (not tied to a pathway)
         register(new Entry(FixSettings.CHARACTERISTIC_DESPAWN, "Characteristic despawn",

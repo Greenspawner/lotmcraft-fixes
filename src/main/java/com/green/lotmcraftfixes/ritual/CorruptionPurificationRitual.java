@@ -1,12 +1,10 @@
 package com.green.lotmcraftfixes.ritual;
 
-import com.green.lotmcraftfixes.mixin.CorruptionRecordsAccessor;
 import com.green.lotmcraftfixes.settings.FixSettings;
 import de.jakob.lotm.attachments.CorruptionComponent;
 import de.jakob.lotm.beyonders.corruption.CorruptionManager;
-import de.jakob.lotm.beyonders.corruption.characteristic.PathwayConflicts;
-import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItem;
-import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItemHandler;
+import de.jakob.lotm.beyonders.corruption.CorruptionTier;
+import de.jakob.lotm.beyonders.corruption.effect.CorruptionEffectRegistry;
 import de.jakob.lotm.beyonders.rituals.RitualResultHandler;
 import de.jakob.lotm.rewards.CosmeticWardrobe;
 import de.jakob.lotm.util.BeyonderData;
@@ -24,19 +22,19 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
 /**
- * Ritual result "lotmcraft_fixes:purify_corruption": removes all corruption from the Beyonder performing it,
+ * Ritual result "lotmcraft_fixes:purify_corruption": removes the corruption of the Beyonder performing it,
  * both the meter and every tier.
  *
- * Corruption that is locked in place comes from characteristics that conflict with the player's pathway, and
- * would return while they are held. Those are expelled and handed back, like LOTMCraft's own Sun purification does.
+ * Corruption caused by characteristics of a foreign pathway is not touched: the player keeps those
+ * characteristics, and keeps the corruption that comes with them.
  *
- * If there is nothing to purify, the offerings are returned.
+ * If there is nothing the ritual can purify, the offerings are returned.
  */
 public class CorruptionPurificationRitual implements RitualResultHandler {
     public static final String TYPE = "lotmcraft_fixes:purify_corruption";
@@ -61,19 +59,24 @@ public class CorruptionPurificationRitual implements RitualResultHandler {
             return;
         }
         CorruptionComponent corruption = CorruptionManager.get(player);
-        if (!isCorrupted(corruption)) {
-            refund(player, sacrifices, "nothing");
+        Map<String, CorruptionTier> purified = purifiedTiers(corruption);
+        boolean foreign = !corruption.getPermanentPoints().isEmpty();
+        if (purified.isEmpty() && corruption.getRawTemporary().isEmpty()) {
+            refund(player, sacrifices, foreign ? "only_foreign" : "nothing");
             return;
         }
 
-        List<ItemStack> expelled = purify(player, corruption);
-        expelled.forEach(stack -> give(player, stack));
+        purified.forEach((pathway, tier) -> {
+            corruption.setTier(pathway, tier);
+            CorruptionEffectRegistry.onTierChanged(player, pathway, tier);
+        });
+        CorruptionManager.resetMeter(player); // also tells the player's client
 
         ServerLevel level = player.serverLevel();
         ServerScheduler.scheduleDelayed(EFFECT_DELAY, () -> {
             if (canShowOn(player, level)) playEffects(level, player);
         });
-        AbilityUtil.sendActionBar(player, message(expelled.isEmpty() ? "success" : "success_expelled").withStyle(ChatFormatting.GOLD));
+        AbilityUtil.sendActionBar(player, message(foreign ? "success_foreign" : "success").withStyle(ChatFormatting.GOLD));
     }
 
     /**
@@ -97,51 +100,18 @@ public class CorruptionPurificationRitual implements RitualResultHandler {
         return player.isAlive() && !player.hasDisconnected() && player.level() == level;
     }
 
-    private static boolean isCorrupted(CorruptionComponent corruption) {
-        return !corruption.getPermanent().isEmpty() || corruption.getMeterValue() > 0 || corruption.hasNonAdj()
-                || corruption.adjChars().keySet().stream().anyMatch(key -> corruption.hasLockingRecord(key.substring(0, key.indexOf(':'))));
-    }
-
-    /** Removes all corruption and returns the conflicting characteristics that were expelled. */
-    private static List<ItemStack> purify(ServerPlayer player, CorruptionComponent corruption) {
-        List<ItemStack> expelled = new ArrayList<>();
-
-        // Characteristics of the player's other pathways that hold corruption in place
-        for (CorruptionComponent.CharRecord record; (record = nextLockingRecord(corruption)) != null; ) {
-            corruption.removeRecord(record);
-            addCharacteristic(expelled, record.pathway(), record.charSeq());
-        }
-
-        // Characteristics of a non-neighbouring pathway
-        if (corruption.hasNonAdj()) {
-            int[] stacks = corruption.getNonAdjStacks();
-            for (int sequence = 0; sequence < stacks.length; sequence++) {
-                for (int i = 0; i < stacks[sequence]; i++) {
-                    addCharacteristic(expelled, corruption.getNonAdjPathway(), sequence);
-                }
-            }
-            PathwayConflicts.wipeNonAdjacent(player);
-        }
-
-        for (String pathway : new ArrayList<>(corruption.getPermanent().keySet())) {
-            CorruptionManager.removePermanent(player, pathway);
-        }
-        CorruptionManager.resetMeter(player); // also tells the player's client
-        BeyonderData.playerMap.syncNonAdjCharacteristics(player);
-        return expelled;
-    }
-
-    /** Like CorruptionComponent.peekLockingRecord, which skips the Sun pathway. */
-    private static CorruptionComponent.CharRecord nextLockingRecord(CorruptionComponent corruption) {
-        CorruptionComponent.CharRecord record = corruption.peekLockingRecord();
-        if (record != null || !corruption.hasLockingRecord("sun")) return record;
-        return ((CorruptionRecordsAccessor) corruption).lotmcraftFixes$records().stream()
-                .filter(r -> r.pathway().equals("sun") && (r.lock() > 0 || r.pct() > 0)).findFirst().orElse(null);
-    }
-
-    private static void addCharacteristic(List<ItemStack> out, String pathway, int sequence) {
-        BeyonderCharacteristicItem item = BeyonderCharacteristicItemHandler.selectCharacteristicOfPathwayAndSequence(pathway, sequence);
-        if (item != null) out.add(new ItemStack(item));
+    /**
+     * The tiers the ritual changes, with what is left of each. LOTMCraft counts the corruption that held
+     * characteristics cause as permanent points, 100 per tier, so each pathway only drops to what those cover.
+     */
+    private static Map<String, CorruptionTier> purifiedTiers(CorruptionComponent corruption) {
+        Map<String, Float> foreign = corruption.getPermanentPoints();
+        Map<String, CorruptionTier> result = new LinkedHashMap<>();
+        corruption.getPermanent().forEach((pathway, tier) -> {
+            int kept = Math.min(tier.level(), (int) (foreign.getOrDefault(pathway, 0F) / 100));
+            if (kept < tier.level()) result.put(pathway, CorruptionTier.fromLevel(kept));
+        });
+        return result;
     }
 
     private static void refund(ServerPlayer player, List<ItemStack> sacrifices, String reason) {
